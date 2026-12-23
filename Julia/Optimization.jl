@@ -293,13 +293,15 @@ function BFGS(x0, myfunc; tolX=1e-10, iterMax=500, stepSize=1, verbose=false)
 			
 			obj_diff            = obj_new - obj_old
 			grad_new_TIMES_dir  = grad_new'*direction
+			
+			myalpha = alpha; # Store alpha for display
 
 			### Do cubic interpolation to find alpha_c
 			gprime0      = grad_old'*direction
 			gprime_alpha = grad_new_TIMES_dir
 			g0      = obj_old
 			galpha  = obj_new
-			beta1   = gprime0 + gprime_alpha + 3*(g0 - galpha)/(alpha)
+			beta1   = gprime0 .+ gprime_alpha + 3*(g0 - galpha)/(alpha)
 			beta2   = sqrt(max(0,beta1^2 - gprime0*gprime_alpha)) ### Including max(0,.) avoids taking the sqrt of negative values
 			alpha_c = alpha * (1 - (gprime_alpha + beta2 - beta1)/(gprime_alpha - gprime0 + 2*beta2))
 
@@ -358,7 +360,7 @@ function BFGS(x0, myfunc; tolX=1e-10, iterMax=500, stepSize=1, verbose=false)
 		# Display stuff
 		if verbose
 			firstOrderOptimality = maximum(abs.(grad_new))
-			println(@sprintf("%6d%12d%17g%15g%15.3g", iter, funcCount,obj_new,alpha,firstOrderOptimality))
+			println(@sprintf("%6d%12d%17g%15g%15.3g", iter, funcCount,obj_new,myalpha,firstOrderOptimality))
 		end
 		
 	end
