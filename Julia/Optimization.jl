@@ -239,7 +239,7 @@ function BFGS(x0, myfunc; tolX=1e-10, iterMax=500, stepSize=1, verbose=false)
 	# fval
 	# grad
 	###########################################################################
-	
+		
 	# Read dimensions
 	NumX = length(x0)
 
@@ -263,10 +263,11 @@ function BFGS(x0, myfunc; tolX=1e-10, iterMax=500, stepSize=1, verbose=false)
 	end
 
 	##### Allocate memory for what goes in the loop #####
-	x_new = x0
-	obj_new = obj_old
-	grad_new = grad_old
-	delta_x = grad_old
+	xstar = x0
+	fval  = obj_old
+	grad  = grad_old
+	
+	let myalpha=0, x_new=x0, obj_new=obj_old, grad_new=grad_old, delta_x=grad_old
 	#####################################################
 	while iter < iterMax && criterionX > tolX
 		iter = iter + 1
@@ -362,16 +363,17 @@ function BFGS(x0, myfunc; tolX=1e-10, iterMax=500, stepSize=1, verbose=false)
 			firstOrderOptimality = maximum(abs.(grad_new))
 			println(@sprintf("%6d%12d%17g%15g%15.3g", iter, funcCount,obj_new,myalpha,firstOrderOptimality))
 		end
-		
 	end
 	println(@sprintf("BFGS algorithm has finished afer %d iterations.", iter))
 	println(@sprintf("Value of objective: %g", obj_new))
 	println(@sprintf("Value of criterion: %g", criterionX))
-	
+		
 	# Output everything
 	xstar = x_new
 	fval = obj_new
 	grad = grad_new
+	
+	end # end of "let" block
 	
 	return xstar, fval, grad
 end
